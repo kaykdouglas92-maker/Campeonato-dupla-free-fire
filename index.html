@@ -1,0 +1,522 @@
+    <!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campeonato Free Fire - Duplas</title>
+    <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏆 CAMPEONATO FREE FIRE | DUPLAS</h1>
+            <p class="aviso-salvamento">✅ Dados salvos automaticamente no dispositivo</p>
+        </header>
+
+        <nav class="menu">
+            <button class="aba-btn ativo" data-aba="ranking">Ranking</button>
+            <button class="aba-btn" data-aba="duplas">Gerenciar Duplas</button>
+            <button class="aba-btn" data-aba="configuracoes">Pontuação</button>
+        </nav>
+
+        <!-- ABA RANKING -->
+        <section id="ranking" class="aba conteudo-ativo">
+            <h2>Classificação Geral</h2>
+            <div id="lista-ranking"></div>
+            <div class="botoes-acao">
+                <button id="redefinir-campeonato" class="btn-vermelho">Redefinir Todas as Pontuações</button>
+            </div>
+        </section>
+
+        <!-- ABA GERENCIAR DUPLAS -->
+        <section id="duplas" class="aba">
+            <h2>Cadastrar Nova Dupla</h2>
+            <div class="form-dupla">
+                <div class="jogador-form">
+                    <h3>🎮 Jogador 1</h3>
+                    <input type="text" id="nome-j1" placeholder="Nome ou Apelido" required>
+                    <input type="number" id="numero-j1" placeholder="Número do Jogador" min="1" required>
+                </div>
+                <div class="jogador-form">
+                    <h3>🎮 Jogador 2</h3>
+                    <input type="text" id="nome-j2" placeholder="Nome ou Apelido" required>
+                    <input type="number" id="numero-j2" placeholder="Número do Jogador" min="1" required>
+                </div>
+                <button id="adicionar-dupla" class="btn-primario">Cadastrar Dupla</button>
+            </div>
+
+            <h2>Duplas Cadastradas</h2>
+            <div id="lista-duplas"></div>
+        </section>
+
+        <!-- ABA CONFIGURAÇÕES -->
+        <section id="configuracoes" class="aba">
+            <h2>Regras de Pontuação</h2>
+            <div class="form-config">
+                <div class="campo">
+                    <label>Pontos por Vitória da Dupla:</label>
+                    <input type="number" id="ponto-vitoria" min="0" value="10">
+                </div>
+                <div class="campo">
+                    <label>Pontos por Derrota da Dupla:</label>
+                    <input type="number" id="ponto-derrota" min="0" value="1">
+                </div>
+                <div class="campo">
+                    <label>Pontos por Eliminação (opcional):</label>
+                    <input type="number" id="ponto-eliminacao" min="0" value="2">
+                </div>
+                <button id="salvar-config" class="btn-primario">Salvar Regras</button>
+                <button id="redefinir-config" class="btn-secundario">Voltar aos Valores Padrão</button>
+            </div>
+        </section>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+/* CONFIGURAÇÕES GERAIS */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+    min-height: 100vh;
+    color: #ffffff;
+    padding: 15px;
+}
+
+.container {
+    max-width: 900px;
+    margin: 0 auto;
+    background: rgba(0, 0, 0, 0.35);
+    border-radius: 15px;
+    padding: 20px;
+    box-shadow: 0 0 25px rgba(255, 102, 0, 0.3);
+}
+
+/* CABEÇALHO */
+header h1 {
+    text-align: center;
+    color: #ff6600;
+    margin-bottom: 8px;
+    font-size: 2rem;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+}
+
+.aviso-salvamento {
+    text-align: center;
+    color: #4ade80;
+    font-size: 0.9rem;
+    margin-bottom: 20px;
+}
+
+/* MENU DE NAVEGAÇÃO */
+.menu {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.aba-btn {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.aba-btn.ativo {
+    background: #ff6600;
+    box-shadow: 0 0 12px rgba(255,102,0,0.5);
+}
+
+.aba-btn:hover:not(.ativo) {
+    background: rgba(255,102,0,0.2);
+}
+
+/* CONTEÚDO DAS ABAS */
+.aba {
+    display: none;
+}
+
+.aba.conteudo-ativo {
+    display: block;
+}
+
+h2 {
+    color: #ffcc00;
+    margin-bottom: 20px;
+    border-bottom: 2px solid #ff6600;
+    padding-bottom: 8px;
+    font-size: 1.4rem;
+}
+
+h3 {
+    color: #ff9933;
+    margin: 12px 0 5px;
+    font-size: 1.1rem;
+}
+
+/* RANKING */
+.item-ranking {
+    background: rgba(255,255,255,0.08);
+    margin: 12px 0;
+    padding: 18px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.top1 { border: 3px solid #ffd700; background: rgba(255,215,0,0.15); }
+.top2 { border: 3px solid #c0c0c0; background: rgba(192,192,192,0.15); }
+.top3 { border: 3px solid #cd7f32; background: rgba(205,127,50,0.15); }
+
+.posicao {
+    font-size: 1.8rem;
+    font-weight: bold;
+    min-width: 50px;
+    text-align: center;
+}
+
+.dados-dupla { flex: 1; }
+.jogador { margin: 5px 0; font-size: 1rem; }
+.pontos { font-size: 1.4rem; font-weight: bold; color: #ff6600; min-width: 100px; text-align: right; }
+
+/* FORMULÁRIOS */
+.form-dupla, .form-config {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+    flex-direction: column;
+}
+
+.jogador-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 450px;
+}
+
+input {
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    width: 100%;
+    color: #1a1a2e;
+}
+
+input:focus {
+    outline: 2px solid #ff6600;
+}
+
+/* LISTA DE DUPLAS */
+.item-dupla {
+    background: rgba(255,255,255,0.08);
+    margin: 12px 0;
+    padding: 18px;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.info-dupla { display: flex; flex-wrap: wrap; gap: 10px; }
+.acoes { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+
+/* BOTÕES */
+button {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.2s ease;
+    font-size: 0.95rem;
+}
+
+.btn-primario { background: #ff6600; color: #fff; max-width: 200px; }
+.btn-primario:hover { background: #e55a00; }
+.btn-secundario { background: #2d4263; color: #fff; }
+.btn-secundario:hover { background: #1a2d4a; }
+.btn-vermelho { background: #dc2626; color: #fff; }
+.btn-vermelho:hover { background: #b91c1c; }
+
+.campo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 10px 0;
+    flex-wrap: wrap;
+}
+
+.campo label { min-width: 220px; }
+
+.botoes-acao { margin-top: 15px; }
+
+/* ADAPTADO PARA CELULARES */
+@media (max-width: 600px) {
+    .item-ranking, .info-dupla { flex-direction: column; align-items: flex-start; }
+    .pontos { text-align: left; }
+    .campo { flex-direction: column; align-items: flex-start; }
+}
+// ==============================================
+// CONFIGURAÇÕES E SALVAMENTO PERMANENTE
+// ==============================================
+const CHAVE_DUPLAS = 'campeonato_ff_duplas_salvas';
+const CHAVE_CONFIG = 'campeonato_ff_config_salvas';
+
+// Valores padrão de pontuação
+const configuracaoPadrao = {
+    pontoVitoria: 10,
+    pontoDerrota: 1,
+    pontoEliminacao: 2
+};
+
+// Carrega dados salvos ou inicia vazio
+let duplas = JSON.parse(localStorage.getItem(CHAVE_DUPLAS)) || [];
+let configuracao = JSON.parse(localStorage.getItem(CHAVE_CONFIG)) || {...configuracaoPadrao};
+
+// ✅ FUNÇÃO DE SALVAMENTO AUTOMÁTICO
+function salvarTodosDados() {
+    localStorage.setItem(CHAVE_DUPLAS, JSON.stringify(duplas));
+    localStorage.setItem(CHAVE_CONFIG, JSON.stringify(configuracao));
+    atualizarTelasCompletas();
+}
+
+// ==============================================
+// NAVEGAÇÃO ENTRE ABAS
+// ==============================================
+document.querySelectorAll('.aba-btn').forEach(botao => {
+    botao.addEventListener('click', () => {
+        document.querySelectorAll('.aba-btn').forEach(b => b.classList.remove('ativo'));
+        document.querySelectorAll('.aba').forEach(a => a.classList.remove('conteudo-ativo'));
+        botao.classList.add('ativo');
+        document.getElementById(botao.dataset.aba).classList.add('conteudo-ativo');
+    });
+});
+
+// ==============================================
+// CADASTRAR NOVA DUPLA
+// ==============================================
+document.getElementById('adicionar-dupla').addEventListener('click', cadastrarNovaDupla);
+
+function cadastrarNovaDupla() {
+    // Pegar dados do formulário
+    const nomeJogador1 = document.getElementById('nome-j1').value.trim();
+    const numeroJogador1 = parseInt(document.getElementById('numero-j1').value);
+    const nomeJogador2 = document.getElementById('nome-j2').value.trim();
+    const numeroJogador2 = parseInt(document.getElementById('numero-j2').value);
+
+    // VALIDAÇÕES CORRIGIDAS E SEM ERROS
+    if (!nomeJogador1 || !nomeJogador2 || isNaN(numeroJogador1) || isNaN(numeroJogador2) || numeroJogador1 < 1 || numeroJogador2 < 1) {
+        alert('⚠️ Preencha nome e número de AMBOS os jogadores corretamente!');
+        return;
+    }
+    if (numeroJogador1 === numeroJogador2) {
+        alert('⚠️ Os números dos jogadores não podem ser iguais!');
+        return;
+    }
+    const numeroJaUsado = duplas.some(dupla => 
+        dupla.jogador1.numero === numeroJogador1 || dupla.jogador2.numero === numeroJogador1 || 
+        dupla.jogador1.numero === numeroJogador2 || dupla.jogador2.numero === numeroJogador2
+    );
+    if (numeroJaUsado) {
+        alert('⚠️ Um desses números já está cadastrado em outra dupla! Use números diferentes.');
+        return;
+    }
+
+    // Adiciona nova dupla
+    duplas.push({
+        idUnico: Date.now(),
+        jogador1: { nome: nomeJogador1, numero: numeroJogador1 },
+        jogador2: { nome: nomeJogador2, numero: numeroJogador2 },
+        vitorias: 0,
+        derrotas: 0,
+        pontosTotais: 0
+    });
+
+    // Limpa formulário e salva automaticamente
+    document.getElementById('nome-j1').value = '';
+    document.getElementById('numero-j1').value = '';
+    document.getElementById('nome-j2').value = '';
+    document.getElementById('numero-j2').value = '';
+    salvarTodosDados();
+    alert('✅ Dupla cadastrada com sucesso!');
+}
+
+// ==============================================
+// ✅ EXCLUSÃO COMPLETA DE DUPLA E JOGADORES
+// ==============================================
+function excluirDuplaCompletamente(id) {
+    if (confirm('❌ ATENÇÃO: Todos os dados dessa dupla e dos dois jogadores serão APAGADOS PERMANENTEMENTE! Tem certeza?')) {
+        duplas = duplas.filter(dupla => dupla.idUnico !== id);
+        salvarTodosDados();
+    }
+}
+
+// ==============================================
+// ATUALIZAR RESULTADOS
+// ==============================================
+function registrarVitoria(id) {
+    const duplaEncontrada = duplas.find(dupla => dupla.idUnico === id);
+    if (duplaEncontrada) {
+        duplaEncontrada.vitorias += 1;
+        duplaEncontrada.pontosTotais += configuracao.pontoVitoria;
+        salvarTodosDados();
+    }
+}
+
+function registrarDerrota(id) {
+    const duplaEncontrada = duplas.find(dupla => dupla.idUnico === id);
+    if (duplaEncontrada) {
+        duplaEncontrada.derrotas += 1;
+        duplaEncontrada.pontosTotais += configuracao.pontoDerrota;
+        salvarTodosDados();
+    }
+}
+
+// ==============================================
+// RANKING ORGANIZADO
+// ==============================================
+function ordenarRankingDuplas() {
+    return [...duplas].sort((a, b) => {
+        // 1º critério: maior pontuação
+        if (b.pontosTotais !== a.pontosTotais) return b.pontosTotais - a.pontosTotais;
+        // 2º critério: mais vitórias
+        if (b.vitorias !== a.vitorias) return b.vitorias - a.vitorias;
+        // 3º critério: menos derrotas
+        return a.derrotas - b.derrotas;
+    });
+}
+
+function exibirRanking() {
+    const listaRanking = document.getElementById('lista-ranking');
+    listaRanking.innerHTML = '';
+
+    if (duplas.length === 0) {
+        listaRanking.innerHTML = '<p style="text-align:center;opacity:0.7">Nenhuma dupla cadastrada ainda!</p>';
+        return;
+    }
+
+    ordenarRankingDuplas().forEach((dupla, indice) => {
+        const posicao = indice + 1;
+        const classeDestaque = posicao === 1 ? 'top1' : posicao === 2 ? 'top2' : posicao === 3 ? 'top3' : '';
+        const iconePosicao = posicao <= 3 ? ['🥇','🥈','🥉'][posicao-1] : posicao;
+
+        listaRanking.innerHTML += `
+            <div class="item-ranking ${classeDestaque}">
+                <div class="posicao">${iconePosicao}</div>
+                <div class="dados-dupla">
+                    <div class="jogador">🎮 ${dupla.jogador1.nome} | Nº ${dupla.jogador1.numero}</div>
+                    <div class="jogador">🎮 ${dupla.jogador2.nome} | Nº ${dupla.jogador2.numero}</div>
+                    <p>Vitórias: ${dupla.vitorias} | Derrotas: ${dupla.derrotas}</p>
+                </div>
+                <div class="pontos">${dupla.pontosTotais} PTS</div>
+            </div>
+        `;
+    });
+}
+
+// ==============================================
+// CONFIGURAÇÕES DE PONTUAÇÃO
+// ==============================================
+function carregarConfiguracoesNaTela() {
+    document.getElementById('ponto-vitoria').value = configuracao.pontoVitoria;
+    document.getElementById('ponto-derrota').value = configuracao.pontoDerrota;
+    document.getElementById('ponto-eliminacao').value = configuracao.pontoEliminacao;
+}
+
+document.getElementById('salvar-config').addEventListener('click', () => {
+    const novaVitoria = parseInt(document.getElementById('ponto-vitoria').value);
+    const novaDerrota = parseInt(document.getElementById('ponto-derrota').value);
+    const novaEliminacao = parseInt(document.getElementById('ponto-eliminacao').value);
+
+    if (isNaN(novaVitoria) || isNaN(novaDerrota) || isNaN(novaEliminacao) || novaVitoria < 0 || novaDerrota < 0 || novaEliminacao < 0) {
+        alert('⚠️ Use apenas números positivos nas regras!');
+        return;
+    }
+
+    configuracao = { pontoVitoria: novaVitoria, pontoDerrota: novaDerrota, pontoEliminacao: novaEliminacao };
+    salvarTodosDados();
+    alert('✅ Regras de pontuação salvas com sucesso!');
+});
+
+document.getElementById('redefinir-config').addEventListener('click', () => {
+    if (confirm('🔄 Voltar para os valores padrão de pontuação?')) {
+        configuracao = {...configuracaoPadrao};
+        carregarConfiguracoesNaTela();
+        salvarTodosDados();
+    }
+});
+
+// ==============================================
+// REDEFINIR PONTUAÇÕES DO CAMPEONATO
+// ==============================================
+document.getElementById('redefinir-campeonato').addEventListener('click', () => {
+    if (confirm('🔄 Isso apaga apenas as pontuações, vitórias e derrotas! As duplas permanecem cadastradas. Continuar?')) {
+        duplas.forEach(dupla => {
+            dupla.vitorias = 0;
+            dupla.derrotas = 0;
+            dupla.pontosTotais = 0;
+        });
+        salvarTodosDados();
+    }
+});
+
+// ==============================================
+// LISTAR TODAS AS DUPLAS
+// ==============================================
+function exibirListaDuplas() {
+    const listaDuplas = document.getElementById('lista-duplas');
+    listaDuplas.innerHTML = '';
+
+    if (duplas.length === 0) {
+        listaDuplas.innerHTML = '<p style="text-align:center;opacity:0.7">Nenhuma dupla cadastrada ainda!</p>';
+        return;
+    }
+
+    duplas.forEach(dupla => {
+        listaDuplas.innerHTML += `
+            <div class="item-dupla">
+                <div class="info-dupla">
+                    <div>
+                        <strong>Dupla Cadastrada</strong><br><br>
+                        🎮 ${dupla.jogador1.nome} | Nº ${dupla.jogador1.numero}<br>
+                        🎮 ${dupla.jogador2.nome} | Nº ${dupla.jogador2.numero}<br><br>
+                        Vitórias: ${dupla.vitorias} | Derrotas: ${dupla.derrotas} | Total de Pontos: ${dupla.pontosTotais}
+                    </div>
+                </div>
+                <div class="acoes">
+                    <button class="btn-primario" onclick="registrarVitoria(${dupla.idUnico})">+ Vitória</button>
+                    <button class="btn-secundario" onclick="registrarDerrota(${dupla.idUnico})">+ Derrota</button>
+                    <button class="btn-vermelho" onclick="excluirDuplaCompletamente(${dupla.idUnico})">Excluir Dupla</button>
+                </div>
+            </div>
+        `;
+    });
+}
+
+// ==============================================
+// INICIALIZAR APLICATIVO
+// ==============================================
+function atualizarTelasCompletas() {
+    exibirRanking();
+    exibirListaDuplas();
+    carregarConfiguracoesNaTela();
+}
+
+// Carrega todos os dados automaticamente ao abrir o app
+atualizarTelasCompletas();
